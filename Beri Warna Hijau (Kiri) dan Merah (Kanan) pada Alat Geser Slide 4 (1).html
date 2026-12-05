@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi Interaktif: Logaritma Kelas 10</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // Konfigurasi tema warna dan tipografi presentasi
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animasi masuk slide */
+        .slide-enter {
+            animation: slideFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        /* Animasi peringatan saat sisa waktu sedikit */
+        @keyframes urgentPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .timer-urgent {
+            animation: urgentPulse 0.75s infinite;
+        }
+        /* Scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-800 antialiased selection:bg-brand-500 selection:text-white min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Header Navigasi Atas & Progress Bar -->
+    <header class="w-full bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-teal-600 flex items-center justify-center text-white font-display font-bold text-sm shadow-lg shadow-brand-500/30">
+                ᵃlog
+            </div>
+            <div>
+                <h1 class="text-white font-display font-bold text-sm sm:text-base leading-tight">Matematika Kelas 10</h1>
+                <p class="text-slate-400 text-xs">Materi: Logaritma & Sifat-Sifatnya</p>
+            </div>
+        </div>
+
+        <!-- Indikator Slide (Dots) -->
+        <div class="hidden md:flex items-center gap-2" id="slide-indicators"></div>
+
+        <!-- Kontrol Suara, Nomor Slide & Mode Layar Penuh -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button id="btn-home" type="button" onclick="goToSlide(0)" title="Kembali ke Slide 1" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-brand-600 text-slate-200 hover:text-white text-xs font-semibold transition border border-slate-700 hover:border-brand-500">
+                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Slide 1</span>
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" title="Aktifkan/Matikan Efek Suara" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 transition border border-slate-700">
+                <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+            <span id="slide-counter" class="text-xs sm:text-sm font-semibold text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                Slide 1 / 6
+            </span>
+            <button onclick="toggleFullscreen()" title="Layar Penuh" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700">
+                <i data-lucide="maximize" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Progress Line -->
+    <div class="w-full bg-slate-800 h-1">
+        <div id="progress-bar" class="bg-gradient-to-r from-brand-500 via-teal-400 to-cyan-500 h-1 transition-all duration-300" style="width: 16.67%"></div>
+    </div>
+
+    <!-- Main Presentation Stage -->
+    <main class="flex-1 flex items-center justify-center p-3 sm:p-6 md:p-8">
+        <div id="slide-container" class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden min-h-[520px] sm:min-h-[560px] flex flex-col justify-between relative border border-slate-200/80">
+            
+            <!-- Konten Slide Dinamis -->
+            <div id="slide-content" class="flex-1 p-6 sm:p-10 md:p-12 flex flex-col justify-center"></div>
+
+        </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="w-full bg-slate-900 border-t border-slate-800 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+        <button id="btn-prev" onclick="prevSlide()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm transition border border-slate-700">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Sebelumnya</span>
+        </button>
+
+        <div class="text-slate-400 text-xs hidden sm:block">
+            Gunakan tombol panah <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">→</kbd> atau geser layar
+        </div>
+
+        <button id="btn-next" onclick="nextSlide()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm transition shadow-lg shadow-brand-600/30">
+            <span id="next-text">Selanjutnya</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+    </footer>
+
+    <!-- Modal / Message Box Pengganti Alert -->
+    <div id="message-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <h3 id="modal-title" class="font-display font-bold text-lg text-slate-900">Informasi</h3>
+            </div>
+            <p id="modal-body" class="text-slate-600 text-sm leading-relaxed mb-5"></p>
+            <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // State utama presentasi (6 slide)
+        let currentSlide = 0;
+        const totalSlides = 6;
+        let soundEnabled = true;
+        let audioCtx = null;
+        let tickToggle = false;
+
+        // Menyimpan indeks soal asesmen & status timer saat melompat ke Slide 4
+        let returnToQuizQuestionIndex = null;
+        let returnQuizWasAnswered = false;
+        let returnQuizWasExpired = false;
+        let returnQuizSavedTimeLeft = null;
+
+        async function ensureAudioReady() {
+            try {
+                if (!soundEnabled) return null;
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    await audioCtx.resume();
+                }
+                return audioCtx;
+            } catch (e) {
+                return audioCtx || null;
+            }
+        }
+
+        function getAudioContext() {
+            try {
+                if (!soundEnabled) return null;
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const iconEl = document.getElementById('sound-icon');
+            const btnEl = document.getElementById('btn-sound');
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+            }
+            if (btnEl) {
+                btnEl.className = soundEnabled
+                    ? "p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 transition border border-slate-700"
+                    : "p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-500 transition border border-slate-700";
+            }
+            lucide.createIcons();
+            if (soundEnabled) {
+                ensureAudioReady().then(() => playUiSound('toggle'));
+            }
+        }
+
+        /**
+         * Efek suara harmonis dan komunikatif untuk navigasi slide dan tombol
+         */
+        function playSlideSound(direction = 'next') {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const notes = direction === 'next' ? [523.25, 659.25, 783.99] : [783.99, 659.25, 523.25];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    const start = now + i * 0.055;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.exponentialRampToValueAtTime(0.09, start + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.22);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.24);
+                });
+            } catch (e) {}
+        }
+
+        function playUiSound(type = 'click') {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                if (type === 'slider') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(660, now + 0.05);
+                    gain.gain.setValueAtTime(0.045, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else {
+                    const freq = type === 'toggle' ? 698.46 : 587.33;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 1.18, now + 0.07);
+                    gain.gain.setValueAtTime(0.065, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                }
+            } catch (e) {}
+        }
+
+        /**
+         * Efek suara detak jam berirama (lebih tegas di 5 detik terakhir)
+         */
+        function playClockTickSound(isUrgent = false) {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                tickToggle = !tickToggle;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = isUrgent ? 'triangle' : 'sine';
+                const baseFreq = isUrgent
+                    ? (tickToggle ? 1180 : 960)
+                    : (tickToggle ? 880 : 740);
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.65, now + 0.045);
+
+                const peak = isUrgent ? 0.11 : 0.055;
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(peak, now + 0.006);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.06);
+
+                if (isUrgent) {
+                    const pulseOsc = ctx.createOscillator();
+                    const pulseGain = ctx.createGain();
+                    pulseOsc.type = 'sine';
+                    pulseOsc.frequency.setValueAtTime(523.25, now);
+                    pulseGain.gain.setValueAtTime(0.045, now);
+                    pulseGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.08);
+                    pulseOsc.connect(pulseGain);
+                    pulseGain.connect(ctx.destination);
+                    pulseOsc.start(now);
+                    pulseOsc.stop(now + 0.09);
+                }
+            } catch (e) {}
+        }
+
+        /**
+         * Efek suara bunyi "kring" harmonis saat waktu habis
+         */
+        function playTimeUpRingSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                [0, 0.24].forEach((offset) => {
+                    [1318.5, 1760.0].forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = idx === 0 ? 'sine' : 'triangle';
+                        const t = now + offset;
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.001, t);
+                        gain.gain.exponentialRampToValueAtTime(0.11, t + 0.012);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.24);
+                    });
+                });
+            } catch (e) {}
+        }
+
+        /**
+         * Efek suara "tet tot" komunikatif saat jawaban kurang tepat
+         */
+        function playWrongTetTotSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const steps = [
+                    { freq: 311.13, start: 0.0, dur: 0.16, type: 'triangle' },
+                    { freq: 233.08, start: 0.19, dur: 0.26, type: 'sawtooth' }
+                ];
+                steps.forEach((step) => {
+                    const osc = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const gain = ctx.createGain();
+
+                    osc.type = step.type;
+                    const t = now + step.start;
+                    osc.frequency.setValueAtTime(step.freq, t);
+                    osc.frequency.linearRampToValueAtTime(step.freq * 0.94, t + step.dur);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1100, t);
+
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.11, t + 0.018);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + step.dur);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + step.dur + 0.02);
+                });
+            } catch (e) {}
+        }
+
+        /**
+         * Efek suara tepuk tangan meriah berpadu akor harmonis saat menjawab benar
+         */
+        function playApplauseSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+
+                const chord = [523.25, 659.25, 783.99, 1046.5];
+                chord.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    const t = now + i * 0.055;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.085, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.45);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.48);
+                });
+
+                const bufferSize = Math.floor(ctx.sampleRate * 0.07);
+                const clapCount = 16;
+                for (let c = 0; c < clapCount; c++) {
+                    const delay = 0.06 + c * 0.055 + (Math.random() * 0.018);
+                    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                    }
+
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = noiseBuffer;
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1550 + Math.random() * 550, now + delay);
+                    filter.Q.setValueAtTime(1.3, now + delay);
+
+                    const gain = ctx.createGain();
+                    const vol = 0.07 + Math.min(0.08, c * 0.004);
+                    gain.gain.setValueAtTime(0.001, now + delay);
+                    gain.gain.exponentialRampToValueAtTime(vol, now + delay + 0.005);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.065);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    noise.start(now + delay);
+                    noise.stop(now + delay + 0.07);
+                }
+            } catch (e) {}
+        }
+
+        // State simulasi konversi pangkat & logaritma di Slide 5
+        let simBase = 2; // Basis (2, 3, atau 5)
+        let simExp = 3;  // Eksponen (0 s.d. 5)
+
+        // Status tampil/sembunyi kotak Hubungan Pangkat & Logaritma di Slide 1
+        let showOpeningRelation = false;
+
+        function toggleOpeningRelation() {
+            playUiSound('click');
+            showOpeningRelation = !showOpeningRelation;
+            if (currentSlide === 0) {
+                renderSlide();
+            }
+        }
+
+        // Daftar semua sifat logaritma beserta contoh penggunaannya (sembunyi awal, muncul saat diklik)
+        const logPropertiesData = [
+            {
+                id: 'product',
+                title: '1. Perkalian Numerus',
+                accent: 'text-brand-700',
+                formulaHtml: `<sup>a</sup>log(x · y) = <sup>a</sup>log x + <sup>a</sup>log y`,
+                exampleHtml: `<sup>2</sup>log(4 × 8) = <sup>2</sup>log 32 = 5 (karena <sup>2</sup>log 4 + <sup>2</sup>log 8 = 2 + 3 = 5)`
+            },
+            {
+                id: 'quotient',
+                title: '2. Pembagian Numerus',
+                accent: 'text-teal-700',
+                formulaHtml: `<sup>a</sup>log(x ÷ y) = <sup>a</sup>log x − <sup>a</sup>log y`,
+                exampleHtml: `<sup>3</sup>log(27 ÷ 3) = <sup>3</sup>log 9 = 2 (karena <sup>3</sup>log 27 − <sup>3</sup>log 3 = 3 − 1 = 2)`
+            },
+            {
+                id: 'power-num',
+                title: '3. Pangkat Numerus',
+                accent: 'text-cyan-700',
+                formulaHtml: `<sup>a</sup>log(x<sup>n</sup>) = n · <sup>a</sup>log x`,
+                exampleHtml: `<sup>2</sup>log(8<sup>3</sup>) = 3 · <sup>2</sup>log 8 = 3 · 3 = 9`
+            },
+            {
+                id: 'power-base',
+                title: '4. Pangkat Basis',
+                accent: 'text-indigo-700',
+                formulaHtml: `<sup class="font-bold">a<sup>m</sup></sup>log x = (1 ÷ m) · <sup>a</sup>log x`,
+                exampleHtml: `<sup class="font-bold">2<sup>2</sup></sup>log 8 = (1 ÷ 2) · <sup>2</sup>log 8 = (1 ÷ 2) · 3 = 1,5`
+            },
+            {
+                id: 'power-both',
+                title: '5. Pangkat Basis & Numerus',
+                accent: 'text-violet-700',
+                formulaHtml: `<sup class="font-bold">a<sup>m</sup></sup>log(x<sup>n</sup>) = (n ÷ m) · <sup>a</sup>log x`,
+                exampleHtml: `<sup class="font-bold">2<sup>2</sup></sup>log(2<sup>6</sup>) = (6 ÷ 2) · <sup class="font-bold">2</sup>log 2 = 3 · 1 = 3`
+            },
+            {
+                id: 'identity-one',
+                title: '6. Logaritma dari 1',
+                accent: 'text-emerald-700',
+                formulaHtml: `<sup>a</sup>log 1 = 0`,
+                exampleHtml: `<sup>7</sup>log 1 = 0 karena 7<sup>0</sup> = 1`
+            },
+            {
+                id: 'identity-base',
+                title: '7. Basis Sama dengan Numerus',
+                accent: 'text-amber-700',
+                formulaHtml: `<sup>a</sup>log a = 1`,
+                exampleHtml: `<sup>5</sup>log 5 = 1 karena 5<sup>1</sup> = 5`
+            },
+            {
+                id: 'self-exp',
+                title: '8. Basis Pangkat Logaritma',
+                accent: 'text-rose-700',
+                formulaHtml: `a<sup><sup>a</sup>log x</sup> = x`,
+                exampleHtml: `3<sup><sup>3</sup>log 12</sup> = 12`
+            },
+            {
+                id: 'change-base',
+                title: '9. Perubahan Basis Logaritma',
+                accent: 'text-sky-700',
+                formulaHtml: `<sup>a</sup>log b = (<sup>p</sup>log b) ÷ (<sup>p</sup>log a)`,
+                exampleHtml: `<sup>4</sup>log 8 = (<sup>2</sup>log 8) ÷ (<sup>2</sup>log 4) = 3 ÷ 2 = 1,5`
+            },
+            {
+                id: 'inverse-base',
+                title: '10. Kebalikan Basis & Numerus',
+                accent: 'text-teal-700',
+                formulaHtml: `<sup>a</sup>log b = 1 ÷ (<sup>b</sup>log a)`,
+                exampleHtml: `<sup>2</sup>log 8 = 3, maka <sup>8</sup>log 2 = 1 ÷ (<sup>2</sup>log 8) = 1 ÷ 3`
+            },
+            {
+                id: 'chain',
+                title: '11. Sifat Perkalian Berantai',
+                accent: 'text-brand-700',
+                formulaHtml: `<sup>a</sup>log b · <sup>b</sup>log c = <sup>a</sup>log c`,
+                exampleHtml: `<sup>2</sup>log 3 · <sup>3</sup>log 8 = <sup>2</sup>log 8 = 3`
+            }
+        ];
+        const revealedLogProps = new Set();
+        const revealedLogExamples = new Set();
+
+        function preserveSlide4PropsScroll(callback) {
+            const listEl = document.getElementById('slide4-props-list');
+            const savedScrollTop = listEl ? listEl.scrollTop : 0;
+
+            callback();
+
+            if (currentSlide === 3) {
+                requestAnimationFrame(() => {
+                    const updatedListEl = document.getElementById('slide4-props-list');
+                    if (updatedListEl) {
+                        updatedListEl.scrollTop = savedScrollTop;
+                    }
+                });
+            }
+        }
+
+        function toggleLogProperty(propId) {
+            playUiSound('click');
+            preserveSlide4PropsScroll(() => {
+                if (revealedLogProps.has(propId)) {
+                    revealedLogProps.delete(propId);
+                    revealedLogExamples.delete(propId);
+                } else {
+                    revealedLogProps.add(propId);
+                }
+                if (currentSlide === 3) {
+                    renderSlide();
+                }
+            });
+        }
+
+        function toggleLogExample(propId) {
+            playUiSound('click');
+            preserveSlide4PropsScroll(() => {
+                revealedLogExamples.add(propId);
+                if (currentSlide === 3) {
+                    renderSlide();
+                }
+            });
+        }
+
+        function toggleAllLogProperties() {
+            playUiSound('click');
+            preserveSlide4PropsScroll(() => {
+                if (revealedLogProps.size === logPropertiesData.length) {
+                    revealedLogProps.clear();
+                    revealedLogExamples.clear();
+                } else {
+                    logPropertiesData.forEach((p) => revealedLogProps.add(p.id));
+                }
+                if (currentSlide === 3) {
+                    renderSlide();
+                }
+            });
+        }
+
+        // Kegunaan logaritma yang lebih aktual & dekat dengan kehidupan sehari-hari siswa
+        const realWorldLogUses = [
+            {
+                id: 'earthquake',
+                badge: 'Kebencanaan & Geologi',
+                title: 'Skala Kekuatan Gempa (Magnitudo)',
+                accent: 'text-amber-700',
+                icon: 'activity',
+                cardBg: 'from-amber-50 to-white',
+                border: 'border-amber-200/80',
+                summary: 'Selisih energi dan amplitudo gempa bisa berlipat jutaan kali. Logaritma memadatkannya menjadi angka skala yang mudah dibaca.',
+                formula: 'Naik 1 skala ≈ 10× amplitudo',
+                example: 'Gempa magnitudo 7 memiliki amplitudo gelombang 10⁷⁻⁵ = 10² = 100 kali lebih besar dibanding magnitudo 5.'
+            },
+            {
+                id: 'decibel',
+                badge: 'Audio, Gadget & Lingkungan',
+                title: 'Tingkat Kebisingan Suara (dB)',
+                accent: 'text-cyan-700',
+                icon: 'volume-2',
+                cardBg: 'from-cyan-50 to-white',
+                border: 'border-cyan-200/80',
+                summary: 'Telinga manusia merespons perubahan intensitas bunyi secara logaritmik—dari ruang hening, lalu lintas, hingga konser atau earphone.',
+                formula: 'L = 10 · <sup>10</sup>log(I ÷ I₀)',
+                example: 'Jika intensitas suara naik 1.000 kali (10³), tingkat kebisingannya bertambah 10 × <sup>10</sup>log(10³) = 30 dB.'
+            },
+            {
+                id: 'ph',
+                badge: 'Air, Tanah & Kesehatan',
+                title: 'Skala Keasaman Air & Tanah (pH)',
+                accent: 'text-emerald-700',
+                icon: 'flask-conical',
+                cardBg: 'from-emerald-50 to-white',
+                border: 'border-emerald-200/80',
+                summary: 'Digunakan dalam uji kualitas air minum, tambak/pertanian, dan perawatan kulit untuk membaca konsentrasi ion hidrogen [H⁺] yang sangat kecil.',
+                formula: 'pH = −<sup>10</sup>log [H⁺]',
+                example: 'Air dengan [H⁺] = 10⁻⁷ mol/L memiliki pH = −<sup>10</sup>log(10⁻⁷) = 7 (netral).'
+            }
+        ];
+        const revealedLogUses = new Set();
+
+        function toggleLogUseCase(useId) {
+            playUiSound('click');
+            if (revealedLogUses.has(useId)) {
+                revealedLogUses.delete(useId);
+            } else {
+                revealedLogUses.add(useId);
+            }
+            if (currentSlide === 1) {
+                renderSlide();
+            }
+        }
+
+        function handleUseCardClick(event, useId) {
+            if (event && event.target && event.target.closest('button')) {
+                return;
+            }
+            ensureAudioReady().then(() => toggleLogUseCase(useId));
+        }
+
+        // Data 10 soal berjenjang Bloom & SOLO (mudah: 10s, sedang: 15s, sulit: 20s)
+        const quizData = [
+            {
+                levelName: "Level 1 • Mudah",
+                bloom: "C1 • Mengingat",
+                solo: "SOLO: Unistructural",
+                timeLimit: 10,
+                question: "1. Bentuk logaritma yang ekuivalen dengan 3⁴ = 81 adalah...",
+                options: ["⁴log 81 = 3", "³log 4 = 81", "³log 81 = 4", "⁸¹log 3 = 4", "⁸¹log 4 = 3"],
+                correct: 2,
+                explanation: `• Langkah 1: Gunakan definisi dasar <sup>a</sup>log b = c ⇔ a<sup>c</sup> = b.<br>• Langkah 2: Basis a = 3, numerus b = 81, dan eksponen c = 4.<br>• Langkah 3: Bentuk logaritmanya adalah <sup>3</sup>log 81 = 4.`
+            },
+            {
+                levelName: "Level 1 • Mudah",
+                bloom: "C2 • Memahami",
+                solo: "SOLO: Unistructural",
+                timeLimit: 10,
+                question: "2. Nilai dari ²log 32 adalah...",
+                options: ["3", "4", "5", "6", "16"],
+                correct: 2,
+                explanation: `• Langkah 1: <sup>2</sup>log 32 berarti mencari pangkat dari 2 agar hasilnya 32.<br>• Langkah 2: Hitung perpangkatan 2: 2<sup>5</sup> = 32.<br>• Langkah 3: Jadi, nilai <sup>2</sup>log 32 = 5.`
+            },
+            {
+                levelName: "Level 1 • Mudah",
+                bloom: "C2 • Memahami",
+                solo: "SOLO: Unistructural",
+                timeLimit: 10,
+                question: "3. Nilai dari ⁷log 1 + ⁵log 5 adalah...",
+                options: ["0", "1", "2", "6", "12"],
+                correct: 1,
+                explanation: `• Langkah 1: Terapkan sifat identitas <sup>a</sup>log 1 = 0 sehingga <sup>7</sup>log 1 = 0.<br>• Langkah 2: Terapkan sifat identitas <sup>a</sup>log a = 1 sehingga <sup>5</sup>log 5 = 1.<br>• Langkah 3: Jumlahkan keduanya: 0 + 1 = 1.`
+            },
+            {
+                levelName: "Level 2 • Sedang",
+                bloom: "C3 • Menerapkan",
+                solo: "SOLO: Multistructural",
+                timeLimit: 15,
+                question: `4. Nilai dari ²log 24 + ²log 8 − ²log 3 adalah...`,
+                options: ["4", "5", "6", "7", "8"],
+                correct: 2,
+                explanation: `• Langkah 1: Gunakan sifat penjumlahan (menjadi kali) dan pengurangan (menjadi bagi): <sup>2</sup>log <span class="inline-flex flex-col items-center align-middle mx-1 text-xs leading-none"><span class="border-b border-current px-1 pb-0.5">24 × 8</span><span class="pt-0.5">3</span></span>.<br>• Langkah 2: Sederhanakan pecahan menjadi <sup>2</sup>log (8 × 8) = <sup>2</sup>log 64.<br>• Langkah 3: Karena 2<sup>6</sup> = 64, maka nilainya = 6.`
+            },
+            {
+                levelName: "Level 2 • Sedang",
+                bloom: "C3 • Menerapkan",
+                solo: "SOLO: Multistructural",
+                timeLimit: 15,
+                question: "5. Nilai dari ³log 5 · ⁵log 7 · ⁷log 81 adalah...",
+                options: ["2", "3", "4", "9", "27"],
+                correct: 2,
+                explanation: `• Langkah 1: Terapkan sifat berantai ᵃlog b · ᵇlog c = ᵃlog c secara bertahap.<br>• Langkah 2: ³log 5 · ⁵log 7 · ⁷log 81 = ³log 81.<br>• Langkah 3: Karena 3⁴ = 81, maka hasilnya = 4.`
+            },
+            {
+                levelName: "Level 2 • Sedang",
+                bloom: "C3 • Menerapkan",
+                solo: "SOLO: Multistructural",
+                timeLimit: 15,
+                question: "6. Jika ²log 3 = p dan ²log 5 = q, maka nilai dari ²log 45 adalah...",
+                options: ["p² + q", "2p + q", "p + 2q", "2pq", "p²q"],
+                correct: 1,
+                explanation: `• Langkah 1: Urai numerus menjadi faktor prima: 45 = 9 × 5 = 3² × 5.<br>• Langkah 2: Gunakan sifat perkalian & pangkat: ²log(3² × 5) = 2(²log 3) + ²log 5.<br>• Langkah 3: Substitusi ²log 3 = p dan ²log 5 = q sehingga menjadi 2p + q.`
+            },
+            {
+                levelName: "Level 3 • Sulit",
+                bloom: "C4 • Menganalisis",
+                solo: "SOLO: Relational",
+                timeLimit: 20,
+                question: "7. Diketahui ²log 3 = a dan ³log 5 = b. Nilai dari ¹⁵log 20 dalam a dan b adalah...",
+                options: [
+                    `<span class="inline-flex flex-col items-center align-middle text-xs leading-none"><span class="border-b border-current px-1.5 pb-0.5">2 + ab</span><span class="pt-0.5">a(1 + b)</span></span>`,
+                    `<span class="inline-flex flex-col items-center align-middle text-xs leading-none"><span class="border-b border-current px-1.5 pb-0.5">a + b</span><span class="pt-0.5">2 + ab</span></span>`,
+                    `<span class="inline-flex flex-col items-center align-middle text-xs leading-none"><span class="border-b border-current px-1.5 pb-0.5">2 + b</span><span class="pt-0.5">a + b</span></span>`,
+                    `<span class="inline-flex flex-col items-center align-middle text-xs leading-none"><span class="border-b border-current px-1.5 pb-0.5">1 + ab</span><span class="pt-0.5">2a + b</span></span>`,
+                    `<span class="inline-flex flex-col items-center align-middle text-xs leading-none"><span class="border-b border-current px-1.5 pb-0.5">2a + b</span><span class="pt-0.5">1 + ab</span></span>`
+                ],
+                correct: 0,
+                explanation: `• Langkah 1: Ubah ke basis 3: ¹⁵log 20 = <span class="inline-flex flex-col items-center align-middle mx-1 text-xs leading-none"><span class="border-b border-current px-1 pb-0.5">³log 20</span><span class="pt-0.5">³log 15</span></span>.<br>• Langkah 2: Urai numerus & penyebut: <span class="inline-flex flex-col items-center align-middle mx-1 text-xs leading-none"><span class="border-b border-current px-1 pb-0.5">2(³log 2) + ³log 5</span><span class="pt-0.5">1 + ³log 5</span></span>.<br>• Langkah 3: Substitusi ³log 2 = <span class="inline-flex flex-col items-center align-middle mx-0.5 text-[11px] leading-none"><span class="border-b border-current px-1 pb-0.5">1</span><span class="pt-0.5">a</span></span> dan ³log 5 = b.<br>• Langkah 4: Sederhanakan menjadi <span class="inline-flex flex-col items-center align-middle mx-1 text-xs leading-none"><span class="border-b border-current px-1 pb-0.5">2 + ab</span><span class="pt-0.5">a(1 + b)</span></span>.`
+            },
+            {
+                levelName: "Level 3 • Sulit",
+                bloom: "C4 • Menganalisis",
+                solo: "SOLO: Relational",
+                timeLimit: 20,
+                question: "8. Himpunan penyelesaian dari ²log(x − 2) + ²log(x − 3) = 1 adalah...",
+                options: ["{1}", "{4}", "{1, 4}", "{2, 3}", "{5}"],
+                correct: 1,
+                explanation: `• Langkah 1: Tentukan syarat numerus: x − 2 &gt; 0 dan x − 3 &gt; 0, sehingga x &gt; 3.<br>• Langkah 2: Gabungkan logaritma: ²log[(x − 2)(x − 3)] = ²log 2¹ ⇒ (x − 2)(x − 3) = 2.<br>• Langkah 3: Uraikan menjadi persamaan kuadrat: x² − 5x + 6 = 2 ⇒ x² − 5x + 4 = 0.<br>• Langkah 4: Faktorkan: (x − 4)(x − 1) = 0 ⇒ x = 4 atau x = 1; yang memenuhi x &gt; 3 hanya {4}.`
+            },
+            {
+                levelName: "Level 4 • Sulit (HOTS)",
+                bloom: "C5 • Mengevaluasi",
+                solo: "SOLO: Extended Abstract",
+                timeLimit: 20,
+                question: `9. Siswa mengerjakan: (1) ³log(x² − 9) − ³log(x − 3) = 2 → (2) ³log <span class="inline-flex flex-col items-center align-middle mx-1 text-xs leading-none"><span class="border-b border-current px-1 pb-0.5">x² − 9</span><span class="pt-0.5">x − 3</span></span> = 2 → (3) ³log(x + 3) = 2 → (4) x + 3 = 3² ⇒ x = 6. Evaluasi yang tepat adalah...`,
+                options: [
+                    "Salah di langkah 2, harusnya perkalian.",
+                    "Salah di langkah 3, hasilnya x − 3.",
+                    "Salah di langkah 4, karena 3² = 6.",
+                    "Langkah benar dan x = 6 valid karena memenuhi domain (x > 3).",
+                    "Langkah benar, solusinya x = 6 dan x = −6."
+                ],
+                correct: 3,
+                explanation: `• Langkah 1: Periksa setiap langkah aljabar dan sifat logaritma siswa—semuanya sudah tepat.<br>• Langkah 2: Uji syarat domain numerus awal untuk x = 6: x² − 9 = 27 &gt; 0 dan x − 3 = 3 &gt; 0.<br>• Langkah 3: Karena keduanya bernilai positif, x = 6 valid sebagai penyelesaian.`
+            },
+            {
+                levelName: "Level 4 • Sulit (HOTS)",
+                bloom: "C6 • Mencipta",
+                solo: "SOLO: Extended Abstract",
+                timeLimit: 20,
+                question: `10. Model kebisingan L = 10 · ¹⁰log <span class="inline-flex flex-col items-center align-middle mx-1 text-xs leading-none"><span class="border-b border-current px-1 pb-0.5">I</span><span class="pt-0.5">I₀</span></span>. Jika 1.000 mesin identik menghasilkan kebisingan 80 dB dan batas aman lingkungan adalah 50 dB, berapa mesin yang harus dimatikan agar tepat berada di batas aman?`,
+                options: ["99 mesin", "500 mesin", "900 mesin", "990 mesin", "999 mesin"],
+                correct: 4,
+                explanation: `• Langkah 1: Hitung selisih kebisingan: ΔL = 80 − 50 = 30 dB.<br>• Langkah 2: Substitusi ke model: 30 = 10 · ¹⁰log <span class="inline-flex flex-col items-center align-middle mx-1 text-xs leading-none"><span class="border-b border-current px-1 pb-0.5">I<sub>awal</sub></span><span class="pt-0.5">I<sub>aman</sub></span></span> ⇒ ¹⁰log <span class="inline-flex flex-col items-center align-middle mx-1 text-xs leading-none"><span class="border-b border-current px-1 pb-0.5">I<sub>awal</sub></span><span class="pt-0.5">I<sub>aman</sub></span></span> = 3.<br>• Langkah 3: Ubah ke bentuk pangkat: <span class="inline-flex flex-col items-center align-middle mx-1 text-xs leading-none"><span class="border-b border-current px-1 pb-0.5">I<sub>awal</sub></span><span class="pt-0.5">I<sub>aman</sub></span></span> = 10³ = 1.000 (artinya cukup 1 mesin menyala).<br>• Langkah 4: Hitung mesin yang dimatikan: 1.000 − 1 = 999 mesin.`
+            }
+        ];
+
+        // Menyimpan urutan opsi yang telah diacak per soal setiap sesi kuis dimulai
+        let activeQuizItems = [];
+        const shuffledForQuestionSession = new Array(quizData.length).fill(false);
+
+        /**
+         * Mengacak array menggunakan algoritma Fisher-Yates dan memastikan
+         * susunan baru berbeda dari urutan sebelumnya bila opsi lebih dari 1
+         */
+        function shuffleQuestionOptions(questionObj, previousOptions = null) {
+            const indexedOptions = questionObj.options.map((text, origIdx) => ({
+                text,
+                isCorrect: origIdx === questionObj.correct
+            }));
+
+            let shuffledOptions = [];
+            let attempts = 0;
+            const maxAttempts = 12;
+
+            do {
+                for (let i = indexedOptions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const temp = indexedOptions[i];
+                    indexedOptions[i] = indexedOptions[j];
+                    indexedOptions[j] = temp;
+                }
+                shuffledOptions = indexedOptions.map((item) => item.text);
+                attempts++;
+            } while (
+                attempts < maxAttempts &&
+                Array.isArray(previousOptions) &&
+                previousOptions.length === shuffledOptions.length &&
+                previousOptions.every((val, idx) => val === shuffledOptions[idx])
+            );
+
+            const newCorrectIndex = indexedOptions.findIndex((item) => item.isCorrect);
+
+            return {
+                ...questionObj,
+                options: shuffledOptions,
+                correct: newCorrectIndex >= 0 ? newCorrectIndex : questionObj.correct
+            };
+        }
+
+        function reshuffleQuestionAt(index) {
+            if (index < 0 || index >= quizData.length) return;
+            const prevOpts = activeQuizItems[index] ? activeQuizItems[index].options : null;
+            activeQuizItems[index] = shuffleQuestionOptions(quizData[index], prevOpts);
+            shuffledForQuestionSession[index] = true;
+        }
+
+        function prepareShuffledQuiz(forceNewShuffle = false) {
+            if (forceNewShuffle || activeQuizItems.length !== quizData.length) {
+                activeQuizItems = quizData.map((q, idx) => {
+                    const prevOpts = activeQuizItems[idx] ? activeQuizItems[idx].options : null;
+                    return shuffleQuestionOptions(q, prevOpts);
+                });
+                shuffledForQuestionSession.fill(true);
+            }
+        }
+
+        function getActiveQuizQuestion(index) {
+            if (activeQuizItems.length !== quizData.length) {
+                prepareShuffledQuiz(true);
+            }
+            return activeQuizItems[index] || quizData[index];
+        }
+
+        // State kuis & timer
+        let currentQuizIndex = 0;
+        let selectedAnswer = null;
+        let quizScore = 0;
+        let quizFinished = false;
+        let timeLeft = quizData[0].timeLimit;
+        let timeExpired = false;
+        let quizTimerInterval = null;
+        const quizResults = new Array(quizData.length).fill(null);
+
+        function clearQuizTimer() {
+            if (quizTimerInterval !== null) {
+                clearInterval(quizTimerInterval);
+                quizTimerInterval = null;
+            }
+        }
+
+        function formatSeconds(sec) {
+            const safeSec = Math.max(0, sec);
+            const mins = Math.floor(safeSec / 60);
+            const remSecs = safeSec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(remSecs).padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            const clockEl = document.getElementById('quiz-timer-display');
+            const badgeEl = document.getElementById('quiz-timer-badge');
+            if (!clockEl || !badgeEl) return;
+
+            clockEl.textContent = formatSeconds(timeLeft);
+
+            if (timeExpired) {
+                badgeEl.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-rose-100 text-rose-700 border border-rose-300";
+            } else if (timeLeft <= 5) {
+                badgeEl.className = "timer-urgent inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-rose-600 text-white border border-rose-700 shadow-sm";
+            } else if (timeLeft <= 8) {
+                badgeEl.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300";
+            } else {
+                badgeEl.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+            }
+        }
+
+        function startQuizTimer() {
+            clearQuizTimer();
+            if (currentSlide !== totalSlides - 1 || quizFinished || selectedAnswer !== null || timeExpired) {
+                updateTimerDisplay();
+                return;
+            }
+
+            ensureAudioReady();
+            updateTimerDisplay();
+            quizTimerInterval = setInterval(() => {
+                if (selectedAnswer !== null || quizFinished || currentSlide !== totalSlides - 1) {
+                    clearQuizTimer();
+                    return;
+                }
+
+                if (timeLeft > 1) {
+                    timeLeft--;
+                    playClockTickSound(timeLeft <= 5);
+                    updateTimerDisplay();
+                } else {
+                    timeLeft = 0;
+                    timeExpired = true;
+                    clearQuizTimer();
+                    playTimeUpRingSound();
+                    if (quizResults[currentQuizIndex] === null) {
+                        quizResults[currentQuizIndex] = 'timeout';
+                    }
+                    renderSlide();
+                }
+            }, 1000);
+        }
+
+        // Definisi 6 slide presentasi
+        const slides = [
+            // SLIDE 1: Pembuka ("Kita Akan Belajar Logaritma")
+            {
+                title: "Pembuka Belajar Logaritma",
+                render: () => `
+                    <div class="slide-enter flex flex-col items-center justify-center text-center max-w-3xl mx-auto py-4 space-y-6">
+                        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-50 text-brand-700 font-bold text-xs tracking-wider uppercase border border-brand-200">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Matematika Fase E • Kelas 10
+                        </span>
+
+                        <div class="space-y-3">
+                            <p class="text-slate-500 font-semibold text-base sm:text-lg">
+                                Selamat datang di sesi pembelajaran hari ini
+                            </p>
+                            <h1 class="font-display font-extrabold text-4xl sm:text-6xl text-slate-900 leading-tight">
+                                Kita Akan Belajar <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-teal-500 to-cyan-600">Logaritma</span>
+                            </h1>
+                        </div>
+
+                        <div class="w-full max-w-xl">
+                            <button type="button" onclick="toggleOpeningRelation()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-emerald-300 font-semibold text-xs sm:text-sm shadow-md transition">
+                                <i data-lucide="${showOpeningRelation ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                                <span>${showOpeningRelation ? 'Sembunyikan Hubungan Pangkat & Logaritma' : 'Tampilkan Hubungan Pangkat & Logaritma'}</span>
+                            </button>
+                        </div>
+
+                        ${showOpeningRelation ? `
+                        <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 w-full max-w-2xl shadow-xl border border-slate-800 space-y-2.5">
+                            <div class="text-xs font-semibold uppercase tracking-widest text-emerald-400">
+                                Hubungan Pangkat &amp; Logaritma
+                            </div>
+                            <div class="font-display font-extrabold text-xl sm:text-3xl tracking-tight overflow-x-auto whitespace-nowrap py-1">
+                                a<sup class="text-amber-300 text-base sm:text-xl">c</sup> = b <span class="text-slate-400 font-mono mx-2">⇔</span> <sup class="text-amber-300 text-sm sm:text-lg font-bold">a</sup>log b = c
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-300">
+                                Menemukan <b>pangkat (c)</b> ketika <b>basis (a)</b> dan <b>hasil pangkat (b)</b> sudah diketahui.
+                            </p>
+                        </div>
+                        ` : ''}
+
+                        <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs text-slate-600 font-semibold">
+                            <button type="button" onclick="goToSlide(1)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-brand-600 hover:text-white border border-slate-200 hover:border-brand-600 transition shadow-sm cursor-pointer">1. Contoh Nyata</button>
+                            <button type="button" onclick="goToSlide(2)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-brand-600 hover:text-white border border-slate-200 hover:border-brand-600 transition shadow-sm cursor-pointer">2. Pemantik</button>
+                            <button type="button" onclick="goToSlide(3)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-brand-600 hover:text-white border border-slate-200 hover:border-brand-600 transition shadow-sm cursor-pointer">3. Konsep &amp; Sifat</button>
+                            <button type="button" onclick="goToSlide(4)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-brand-600 hover:text-white border border-slate-200 hover:border-brand-600 transition shadow-sm cursor-pointer">4. Lab Interaktif</button>
+                            <button type="button" onclick="goToSlide(5)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-brand-600 hover:text-white border border-slate-200 hover:border-brand-600 transition shadow-sm cursor-pointer">5. Kuis</button>
+                        </div>
+                    </div>
+                `
+            },
+
+            // SLIDE 2: Penerapan Sehari-hari
+            {
+                title: "Penerapan Sehari-hari",
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                            <div>
+                                <span class="text-xs font-bold text-teal-600 uppercase tracking-wider">Slide 02 • Kegunaan Aktual di Dunia Nyata</span>
+                                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Di Mana Logaritma Digunakan Saat Ini?</h2>
+                            </div>
+                            <span class="text-xs bg-teal-50 text-teal-700 px-3 py-1.5 rounded-lg font-semibold border border-teal-200">
+                                Klik kartu untuk contoh hitung
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                            ${realWorldLogUses.map((item) => {
+                                const isOpen = revealedLogUses.has(item.id);
+                                return `
+                                <div onclick="handleUseCardClick(event, '${item.id}')" class="group cursor-pointer bg-gradient-to-b ${item.cardBg} p-5 rounded-3xl border ${isOpen ? 'border-slate-400 ring-2 ring-slate-200' : item.border} hover:shadow-lg transition flex flex-col justify-between">
+                                    <div class="space-y-2.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                                                <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                                            </div>
+                                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                                                ${item.badge}
+                                            </span>
+                                        </div>
+                                        <h3 class="font-display font-bold text-lg text-slate-900 leading-snug">${item.title}</h3>
+                                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                            ${item.summary}
+                                        </p>
+                                    </div>
+
+                                    <div class="mt-4 pt-3 border-t border-slate-200/70 space-y-2">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="font-mono text-xs font-bold ${item.accent} bg-white/90 px-2.5 py-1 rounded-lg border border-slate-200/80">
+                                                ${item.formula}
+                                            </span>
+                                            <button type="button" onclick="toggleLogUseCase('${item.id}')" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition shrink-0">
+                                                <i data-lucide="${isOpen ? 'chevron-up' : 'calculator'}" class="w-3 h-3"></i>
+                                                <span>${isOpen ? 'Tutup Contoh' : 'Contoh Nyata'}</span>
+                                            </button>
+                                        </div>
+                                        ${isOpen ? `
+                                        <div class="text-xs text-slate-700 bg-white/95 border border-slate-200/90 p-3 rounded-2xl leading-relaxed">
+                                            <span class="font-bold text-slate-900 block mb-0.5">Contoh Perhitungan:</span>
+                                            ${item.example}
+                                        </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `
+            },
+
+            // SLIDE 3: Pemantik & Pertanyaan Kunci
+            {
+                title: "Pemantik & Pertanyaan Kunci",
+                render: () => `
+                    <div class="slide-enter flex flex-col lg:flex-row items-center gap-8 lg:gap-10">
+                        <div class="flex-1 space-y-5 text-center lg:text-left">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 font-semibold text-xs tracking-wide uppercase border border-amber-200">
+                                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Slide 03 • Pemantik Diskusi
+                            </span>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 leading-tight">
+                                Berapa Kali Harus Dikalikan Agar Sampai Target?
+                            </h2>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                                Jika sebuah pesan atau penggandaan data berlipat <b>2 kali</b> setiap tahap, berapa tahap yang dibutuhkan hingga mencapai <b>1.024</b>?
+                            </p>
+
+                            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 sm:p-5 rounded-2xl text-left shadow-sm space-y-2.5">
+                                <div class="text-xs font-extrabold text-amber-900 uppercase tracking-wider">
+                                    Tantangan Pemantik Kelas
+                                </div>
+                                <p class="text-slate-700 text-sm sm:text-base font-mono font-bold">
+                                    2<sup class="text-brand-700">x</sup> = 1.024 &nbsp;⇔&nbsp; <sup class="text-brand-700">2</sup>log 1.024 = x
+                                </p>
+                                <button type="button" onclick="showAnswerReveal()" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 hover:text-amber-950 bg-amber-200/80 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> Cek Jawaban Pemantik
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Visual Ilustrasi Kanan -->
+                        <div class="w-full max-w-sm lg:w-5/12">
+                            <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
+                                <div class="absolute -right-8 -top-8 w-32 h-32 bg-emerald-400/20 rounded-full blur-2xl"></div>
+                                <div class="text-xs font-semibold text-emerald-300 uppercase tracking-wider mb-3">Pertanyaan Kunci Logaritma</div>
+                                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-center space-y-2">
+                                    <div class="text-xs text-slate-300">Bentuk Logaritma</div>
+                                    <div class="font-display font-extrabold text-3xl text-amber-300">
+                                        <sup>a</sup>log b = c
+                                    </div>
+                                    <div class="text-xs text-emerald-200 italic">
+                                        "<span class="font-semibold">a</span> pangkat berapa yang hasilnya <span class="font-semibold">b</span>?"
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
+                                    <span>Syarat: a &gt; 0, a ≠ 1, b &gt; 0</span>
+                                    <span class="px-2 py-0.5 bg-white/10 rounded text-emerald-300 font-mono"><sup>a</sup>log b</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // SLIDE 4: Konsep Utama
+            {
+                title: "Konsep Utama",
+                render: () => `
+                    <div class="slide-enter space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                            <div>
+                                <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">Slide 04 • Konsep Dasar</span>
+                                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Definisi &amp; Sifat Utama Logaritma</h2>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${returnToQuizQuestionIndex !== null ? `
+                                <button type="button" onclick="returnToSavedQuizQuestion()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md transition">
+                                    <i data-lucide="arrow-left-circle" class="w-4 h-4"></i>
+                                    <span>Kembali ke Soal ${returnToQuizQuestionIndex + 1}</span>
+                                </button>
+                                ` : ''}
+                                <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg font-medium">Kebalikan Eksponen</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                            <!-- Kotak Definisi Utama -->
+                            <div class="md:col-span-5 min-w-0 bg-gradient-to-br from-brand-600 to-teal-700 rounded-3xl p-5 sm:p-6 text-white shadow-lg overflow-hidden">
+                                <p class="text-emerald-100 text-xs uppercase tracking-widest font-semibold mb-2 text-center">Definisi Logaritma</p>
+                                <div class="font-display font-extrabold text-base sm:text-lg lg:text-xl my-3 tracking-tight bg-slate-950/40 py-3 px-4 rounded-2xl border border-white/15 text-center whitespace-nowrap">
+                                    <sup>a</sup>log b = c <span class="text-amber-300 mx-2">⇔</span> a<sup class="text-amber-300 text-xs sm:text-sm">c</sup> = b
+                                </div>
+                                <p class="text-xs sm:text-sm text-white/95 mb-4 px-1 leading-relaxed text-center">
+                                    Logaritma berbasis <b class="text-amber-200">a</b> dari <b class="text-cyan-200">b</b> adalah eksponen <b class="text-emerald-200">c</b> yang memangkatkan <b class="text-amber-200">a</b> agar bernilai <b class="text-cyan-200">b</b>.
+                                </p>
+                                <div class="bg-slate-950/45 px-3.5 py-2.5 rounded-2xl border border-white/15 text-[11px] flex items-center justify-between gap-2">
+                                    <div class="text-left leading-tight">
+                                        <span class="block font-bold text-amber-300">a = Basis</span>
+                                        <span class="text-[10px] text-white/85">(a &gt; 0, a ≠ 1)</span>
+                                    </div>
+                                    <div class="text-center leading-tight border-x border-white/15 px-2.5">
+                                        <span class="block font-bold text-cyan-200">b = Numerus</span>
+                                        <span class="text-[10px] text-white/85">(b &gt; 0)</span>
+                                    </div>
+                                    <div class="text-right leading-tight">
+                                        <span class="block font-bold text-emerald-200">c = Hasil</span>
+                                        <span class="text-[10px] text-white/85">(Eksponen)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Semua Sifat Logaritma (Disembunyikan Dulu, Muncul Saat Diklik) -->
+                            <div class="md:col-span-7 space-y-2.5 min-w-0">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 class="font-bold text-slate-800 text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2">
+                                        <i data-lucide="key" class="w-4 h-4 text-brand-600"></i>
+                                        <span>Semua Sifat Logaritma (${revealedLogProps.size}/${logPropertiesData.length} terbuka)</span>
+                                    </h3>
+                                    <button onclick="toggleAllLogProperties()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition">
+                                        ${revealedLogProps.size === logPropertiesData.length ? 'Sembunyikan Semua' : 'Buka Semua'}
+                                    </button>
+                                </div>
+
+                                <p class="text-[11px] text-slate-500">
+                                    Klik sifat untuk memunculkan rumus, lalu klik tombol contoh soal saat diperlukan.
+                                </p>
+
+                                <div id="slide4-props-list" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+                                    ${logPropertiesData.map((prop) => {
+                                        const isOpen = revealedLogProps.has(prop.id);
+                                        const isExOpen = revealedLogExamples.has(prop.id);
+                                        return `
+                                        <div data-prop-id="${prop.id}" class="rounded-2xl bg-slate-50 border ${isOpen ? 'border-brand-300 bg-white shadow-sm' : 'border-slate-200/80 hover:border-brand-300'} transition overflow-hidden">
+                                            <button type="button" onclick="toggleLogProperty('${prop.id}')" class="w-full px-3.5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-left">
+                                                <span class="text-xs font-bold ${prop.accent} min-w-0 break-words leading-snug">${prop.title}</span>
+                                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full ${isOpen ? 'bg-brand-100 text-brand-800' : 'bg-slate-200/80 text-slate-700'} shrink-0 whitespace-nowrap">
+                                                    <span>${isOpen ? 'Sembunyikan' : 'Klik untuk lihat'}</span>
+                                                    <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                                                </span>
+                                            </button>
+                                            ${isOpen ? `
+                                            <div class="px-3.5 pb-3 pt-2 border-t border-slate-100 space-y-2">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="text-[11px] font-semibold text-slate-500">Rumus Sifat:</span>
+                                                    <div class="inline-flex items-center gap-1.5 shrink-0">
+                                                        <button type="button" onclick="scrollFormulaHorizontal('${prop.id}', -140)" title="Geser rumus ke kiri" aria-label="Geser rumus ke kiri" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 font-bold text-xs shadow-xs transition cursor-pointer">
+                                                            ←
+                                                        </button>
+                                                        <button type="button" onclick="scrollFormulaHorizontal('${prop.id}', 140)" title="Geser rumus ke kanan" aria-label="Geser rumus ke kanan" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-700 text-white border border-rose-700 font-bold text-xs shadow-xs transition cursor-pointer">
+                                                            →
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div id="formula-scroll-${prop.id}" class="font-mono font-bold text-xs bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/90 text-slate-900 overflow-x-auto whitespace-nowrap scroll-smooth">
+                                                    ${prop.formulaHtml}
+                                                </div>
+                                                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                                    <button type="button" onclick="toggleLogExample('${prop.id}')" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition cursor-pointer shrink-0">
+                                                        <i data-lucide="${isExOpen ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                                                        <span>${isExOpen ? 'Sembunyikan Contoh Soal' : 'Lihat Contoh Soal'}</span>
+                                                    </button>
+                                                    ${isExOpen ? `
+                                                    <div class="inline-flex items-center gap-1.5 ml-auto shrink-0">
+                                                        <span class="text-[10px] font-semibold text-slate-500">Geser:</span>
+                                                        <button type="button" onclick="scrollExampleHorizontal('${prop.id}', -140)" title="Geser contoh soal ke kiri" aria-label="Geser contoh soal ke kiri" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 font-bold text-xs shadow-xs transition cursor-pointer">
+                                                            ←
+                                                        </button>
+                                                        <button type="button" onclick="scrollExampleHorizontal('${prop.id}', 140)" title="Geser contoh soal ke kanan" aria-label="Geser contoh soal ke kanan" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-700 text-white border border-rose-700 font-bold text-xs shadow-xs transition cursor-pointer">
+                                                            →
+                                                        </button>
+                                                    </div>
+                                                    ` : ''}
+                                                </div>
+                                                ${isExOpen ? `
+                                                <div id="example-scroll-${prop.id}" class="text-xs text-slate-700 bg-amber-50/70 border border-amber-200/80 px-3 py-2 rounded-xl overflow-x-auto whitespace-nowrap scroll-smooth">
+                                                    <span class="font-bold text-slate-900">Contoh Soal:</span> ${prop.exampleHtml}
+                                                </div>
+                                                ` : ''}
+                                            </div>
+                                            ` : ''}
+                                        </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // SLIDE 5: Diagram Pembalik Pangkat & Logaritma
+            {
+                title: "Diagram Pembalik Pangkat",
+                render: () => {
+                    const resultVal = Math.pow(simBase, simExp);
+                    return `
+                    <div class="slide-enter space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <span class="text-xs font-bold text-teal-600 uppercase tracking-wider">Slide 05 • Simulasi Interaktif</span>
+                                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Mesin Pembalik: Pangkat ↔ Logaritma</h2>
+                            </div>
+                            <span class="text-xs bg-teal-50 text-teal-700 px-3 py-1.5 rounded-lg font-semibold border border-teal-200">Ubah basis &amp; pangkat!</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                            <!-- Kontrol Interaktif -->
+                            <div class="lg:col-span-5 bg-slate-50 p-5 rounded-3xl border border-slate-200 space-y-4">
+                                <div>
+                                    <label class="text-xs font-bold text-slate-600 uppercase block mb-2">Pilih Basis (a):</label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        ${[2, 3, 5].map(b => `
+                                            <button onclick="playUiSound('click'); setSimValues(${b}, ${simExp});" class="py-2 rounded-xl font-mono font-bold text-sm border transition ${simBase === b ? 'bg-brand-600 text-white border-brand-600 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:border-brand-400'}">
+                                                a = ${b}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label for="exp-slider" class="text-sm font-bold text-slate-700">Nilai Pangkat (c):</label>
+                                        <span id="sim-exp-badge" class="px-3 py-1 bg-slate-900 text-amber-300 font-mono font-bold rounded-lg text-sm">${simExp}</span>
+                                    </div>
+                                    <input id="exp-slider" type="range" min="0" max="5" value="${simExp}" oninput="playUiSound('slider'); setSimValues(${simBase}, parseInt(this.value));" class="w-full accent-brand-600 cursor-pointer h-2 bg-slate-200 rounded-lg">
+                                    <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono">
+                                        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 space-y-1.5 text-xs">
+                                    <div class="text-slate-500">Pasangan Ekuivalen:</div>
+                                    <div id="sim-eq-exp" class="font-mono font-bold text-sm text-slate-800">
+                                        ${simBase}<sup class="text-brand-600">${simExp}</sup> = ${resultVal.toLocaleString('id-ID')}
+                                    </div>
+                                    <div id="sim-eq-log" class="font-mono font-bold text-sm text-teal-700">
+                                        <sup class="font-bold">${simBase}</sup>log ${resultVal.toLocaleString('id-ID')} = <span class="text-amber-600">${simExp}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Diagram Alur Dua Arah -->
+                            <div class="lg:col-span-7 bg-slate-900 rounded-3xl p-6 text-white flex flex-col justify-between min-h-[260px] relative overflow-hidden">
+                                <div class="flex justify-between items-center text-xs z-10">
+                                    <span class="font-semibold text-slate-300">Diagram Hubungan Eksponen &amp; Logaritma</span>
+                                    <span class="px-2.5 py-1 rounded-md font-mono text-emerald-300 bg-emerald-400/10 border border-emerald-400/20">Invers</span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center my-4 z-10 text-center">
+                                    <div class="bg-white/10 rounded-2xl p-3.5 border border-white/10">
+                                        <div class="text-[11px] text-slate-400">Basis &amp; Pangkat</div>
+                                        <div id="diag-left" class="font-mono font-extrabold text-xl text-amber-300 mt-1">
+                                            ${simBase}<sup>${simExp}</sup>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-col items-center justify-center gap-1 text-emerald-300 font-mono text-xs font-bold">
+                                        <span>menghasilkan →</span>
+                                        <span class="text-slate-400">← dicari lewat log</span>
+                                    </div>
+
+                                    <div class="bg-emerald-500/15 rounded-2xl p-3.5 border border-emerald-400/30">
+                                        <div class="text-[11px] text-emerald-200">Numerus (Hasil)</div>
+                                        <div id="diag-right" class="font-mono font-extrabold text-2xl text-white mt-1">
+                                            ${resultVal.toLocaleString('id-ID')}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="diag-note" class="text-xs text-slate-300 bg-black/25 p-3 rounded-xl border border-white/5 z-10">
+                                    Karena <b>${simBase}<sup>${simExp}</sup> = ${resultVal.toLocaleString('id-ID')}</b>, maka logaritma basis <b>${simBase}</b> dari <b>${resultVal.toLocaleString('id-ID')}</b> adalah <b>${simExp}</b>.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                }
+            },
+
+            // SLIDE 6: Kuis Interaktif (10 Soal Bloom & SOLO dengan Timer 10s / 15s / 20s)
+            {
+                title: "Kuis Interaktif",
+                render: () => {
+                    if (quizFinished) {
+                        clearQuizTimer();
+                        const percentage = Math.round((quizScore / quizData.length) * 100);
+                        const levelGroups = [
+                            { title: "Level 1 • Mudah (10 dtk/soal)", indices: [0, 1, 2], badge: "bg-emerald-100 text-emerald-800" },
+                            { title: "Level 2 • Sedang (15 dtk/soal)", indices: [3, 4, 5], badge: "bg-sky-100 text-sky-800" },
+                            { title: "Level 3–4 • Sulit & HOTS (20 dtk/soal)", indices: [6, 7, 8, 9], badge: "bg-purple-100 text-purple-800" }
+                        ];
+
+                        return `
+                        <div class="slide-enter max-w-2xl mx-auto w-full py-2 space-y-5">
+                            <div class="text-center space-y-2">
+                                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-500 flex items-center justify-center mx-auto shadow-inner">
+                                    <i data-lucide="award" class="w-9 h-9"></i>
+                                </div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Rekap Hasil Kuis Logaritma</span>
+                                <h2 class="font-display font-extrabold text-3xl text-slate-900">Skor Kamu: ${quizScore} / ${quizData.length} (${percentage}%)</h2>
+                                <p class="text-slate-500 text-xs sm:text-sm">
+                                    ${percentage === 100 ? "Luar biasa! Semua soal dari tingkat mudah hingga HOTS berhasil ditaklukkan!" : "Bagus! Cek rincian capaian tiap tingkat kesulitan di bawah ini."}
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 sm:p-5 rounded-3xl border border-slate-200 space-y-3">
+                                ${levelGroups.map(grp => {
+                                    const benar = grp.indices.filter(i => quizResults[i] === 'correct').length;
+                                    const habisWaktu = grp.indices.filter(i => quizResults[i] === 'timeout').length;
+                                    const belum = grp.indices.filter(i => quizResults[i] === null).length;
+                                    return `
+                                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <div class="space-y-1">
+                                            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${grp.badge}">${grp.title}</span>
+                                            <div class="text-xs text-slate-500">
+                                                ${habisWaktu > 0 ? `<span class="text-amber-700 font-medium">${habisWaktu} waktu habis</span> • ` : ''}
+                                                ${belum > 0 ? `<span class="text-slate-400">${belum} belum dijawab</span> • ` : ''}
+                                                <span>Total ${grp.indices.length} soal</span>
+                                            </div>
+                                        </div>
+                                        <div class="font-mono font-extrabold text-sm text-slate-800">
+                                            ${benar} / ${grp.indices.length} Benar
+                                        </div>
+                                    </div>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <div class="text-center">
+                                <button onclick="playUiSound('click'); resetQuiz();" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition shadow-lg shadow-brand-600/25">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Ulangi Kuis dari Soal 1
+                                </button>
+                            </div>
+                        </div>
+                        `;
+                    }
+
+                    const q = getActiveQuizQuestion(currentQuizIndex);
+                    const isAnswered = selectedAnswer !== null;
+                    const isLocked = isAnswered || timeExpired;
+
+                    return `
+                    <div class="slide-enter max-w-2xl mx-auto w-full space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-xs font-bold text-rose-600 uppercase tracking-wider">Slide 06 • Kuis Logaritma</span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${q.levelName}</span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${q.bloom}</span>
+                                </div>
+                                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-0.5">Uji Pemahaman Berjenjang</h2>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="openSlide4FromQuiz()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition">
+                                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                                    <span>Sifat Logaritma (Slide 4)</span>
+                                </button>
+                                <div id="quiz-timer-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                                    <span id="quiz-timer-display">${formatSeconds(timeLeft)}</span>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-xs">
+                                    Soal ${currentQuizIndex + 1}/${quizData.length}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 sm:p-5 rounded-3xl border border-slate-200/80 space-y-3.5">
+                            <p class="font-bold text-slate-800 text-sm sm:text-base leading-snug">${q.question}</p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                ${q.options.map((opt, idx) => {
+                                    let btnStyle = "bg-white border-slate-200 hover:border-brand-500 text-slate-700";
+                                    if (isLocked) {
+                                        if (idx === q.correct) {
+                                            btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-800 font-bold ring-2 ring-emerald-500/20";
+                                        } else if (isAnswered && idx === selectedAnswer) {
+                                            btnStyle = "bg-rose-50 border-rose-500 text-rose-800";
+                                        } else {
+                                            btnStyle = "bg-white border-slate-200 opacity-50";
+                                        }
+                                    }
+                                    return `
+                                    <button onclick="selectQuizOption(${idx})" ${isLocked ? 'disabled' : ''} class="p-3 rounded-2xl border-2 text-left text-xs sm:text-sm transition flex items-center gap-2.5 ${btnStyle}">
+                                        <span class="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-600 shrink-0">
+                                            ${String.fromCharCode(65 + idx)}
+                                        </span>
+                                        <span class="leading-snug">${opt}</span>
+                                    </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${isLocked ? `
+                            <div class="p-3.5 rounded-2xl ${isAnswered && selectedAnswer === q.correct ? 'bg-emerald-100/80 text-emerald-950 border border-emerald-200' : timeExpired ? 'bg-rose-100/80 text-rose-950 border border-rose-200' : 'bg-amber-100/80 text-amber-950 border border-amber-200'} text-xs sm:text-sm space-y-2">
+                                <div class="font-bold flex items-center gap-1.5">
+                                    <i data-lucide="${isAnswered && selectedAnswer === q.correct ? 'check-circle-2' : timeExpired ? 'alarm-clock-off' : 'info'}" class="w-4 h-4"></i>
+                                    ${isAnswered && selectedAnswer === q.correct ? 'Tepat Sekali!' : timeExpired ? 'Waktu Habis! Yuk Cek Pembahasannya:' : 'Tet Tot! Kurang Tepat, Yuk Cek Pembahasannya:'}
+                                </div>
+                                <p class="leading-relaxed">${q.explanation}</p>
+                                <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                                    <button type="button" onclick="openSlide4FromQuiz()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-brand-50 text-brand-700 font-semibold text-xs border border-brand-200 transition">
+                                        <i data-lucide="arrow-up-left" class="w-3.5 h-3.5"></i>
+                                        <span>Kembali ke Sifat Logaritma (Slide 4)</span>
+                                    </button>
+                                    <button onclick="playUiSound('click'); nextQuizQuestion();" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+                                        ${currentQuizIndex < quizData.length - 1 ? 'Soal Berikutnya →' : 'Lihat Rekap Skor →'}
+                                    </button>
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    `;
+                }
+            }
+        ];
+
+        // Jawaban pertanyaan pemantik Slide 3
+        function showAnswerReveal() {
+            ensureAudioReady().then(() => playUiSound('click'));
+            openModal(
+                "Target 1.024 Tercapai di Tahap ke-10! 🎯",
+                "Karena 2¹⁰ = 1.024, maka ²log 1.024 = 10. Artinya, dibutuhkan tepat 10 tahap penggandaan agar nilainya mencapai 1.024."
+            );
+        }
+
+        // Navigasi geser layar sentuh (swipe) antar slide, diabaikan bila sedang menggeser area scroll horizontal internal
+        let touchStartX = 0;
+        let touchStartedInsideHorizontalScroll = false;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            const scrollable = e.target && e.target.closest ? e.target.closest('[id^="example-scroll-"], .overflow-x-auto') : null;
+            touchStartedInsideHorizontalScroll = Boolean(scrollable && scrollable.scrollWidth > scrollable.clientWidth);
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (touchStartedInsideHorizontalScroll) {
+                touchStartedInsideHorizontalScroll = false;
+                return;
+            }
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 60) {
+                if (diff > 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        function scrollExampleHorizontal(propId, delta) {
+            playUiSound('click');
+            const el = document.getElementById(`example-scroll-${propId}`);
+            if (el) {
+                el.scrollBy({ left: delta, behavior: 'smooth' });
+            }
+        }
+
+        function scrollFormulaHorizontal(propId, delta) {
+            playUiSound('click');
+            const el = document.getElementById(`formula-scroll-${propId}`);
+            if (el) {
+                el.scrollBy({ left: delta, behavior: 'smooth' });
+            }
+        }
+
+        // Logika kuis Slide 6
+        function openSlide4FromQuiz() {
+            clearQuizTimer();
+            returnToQuizQuestionIndex = currentQuizIndex;
+            returnQuizWasAnswered = selectedAnswer !== null;
+            returnQuizWasExpired = timeExpired;
+            returnQuizSavedTimeLeft = timeLeft;
+            goToSlide(3);
+        }
+
+        function returnToSavedQuizQuestion() {
+            const targetIdx = returnToQuizQuestionIndex !== null ? returnToQuizQuestionIndex : currentQuizIndex;
+            const wasAnswered = returnQuizWasAnswered;
+            const wasExpired = returnQuizWasExpired;
+            const savedTime = returnQuizSavedTimeLeft;
+
+            returnToQuizQuestionIndex = null;
+            returnQuizWasAnswered = false;
+            returnQuizWasExpired = false;
+            returnQuizSavedTimeLeft = null;
+
+            currentQuizIndex = targetIdx;
+            if (!wasAnswered && !wasExpired && quizResults[targetIdx] === null) {
+                selectedAnswer = null;
+                timeExpired = false;
+                timeLeft = typeof savedTime === 'number' && savedTime > 0
+                    ? savedTime
+                    : quizData[targetIdx].timeLimit;
+            }
+            goToSlide(totalSlides - 1);
+        }
+
+        function selectQuizOption(idx) {
+            if (selectedAnswer !== null || timeExpired) return;
+            clearQuizTimer();
+            returnToQuizQuestionIndex = null;
+            selectedAnswer = idx;
+            const activeQ = getActiveQuizQuestion(currentQuizIndex);
+            if (idx === activeQ.correct) {
+                quizScore++;
+                quizResults[currentQuizIndex] = 'correct';
+                playApplauseSound();
+            } else {
+                quizResults[currentQuizIndex] = 'wrong';
+                playWrongTetTotSound();
+            }
+            renderSlide();
+        }
+
+        function nextQuizQuestion() {
+            clearQuizTimer();
+            returnToQuizQuestionIndex = null;
+            if (currentQuizIndex < quizData.length - 1) {
+                currentQuizIndex++;
+                selectedAnswer = null;
+                timeExpired = false;
+                if (quizResults[currentQuizIndex] === null) {
+                    reshuffleQuestionAt(currentQuizIndex);
+                }
+                timeLeft = getActiveQuizQuestion(currentQuizIndex).timeLimit;
+            } else {
+                quizFinished = true;
+            }
+            renderSlide();
+        }
+
+        function resetQuiz() {
+            clearQuizTimer();
+            returnToQuizQuestionIndex = null;
+            returnQuizWasAnswered = false;
+            returnQuizWasExpired = false;
+            returnQuizSavedTimeLeft = null;
+            prepareShuffledQuiz(true);
+            currentQuizIndex = 0;
+            selectedAnswer = null;
+            quizScore = 0;
+            quizFinished = false;
+            timeExpired = false;
+            timeLeft = getActiveQuizQuestion(0).timeLimit;
+            quizResults.fill(null);
+            renderSlide();
+        }
+
+        // Navigasi utama presentasi
+        function renderSlide() {
+            ensureAudioReady();
+            if (currentSlide === totalSlides - 1) {
+                if (activeQuizItems.length !== quizData.length) {
+                    prepareShuffledQuiz(true);
+                } else if (
+                    !quizFinished &&
+                    selectedAnswer === null &&
+                    !timeExpired &&
+                    quizResults[currentQuizIndex] === null &&
+                    !shuffledForQuestionSession[currentQuizIndex]
+                ) {
+                    reshuffleQuestionAt(currentQuizIndex);
+                }
+                if (
+                    !quizFinished &&
+                    selectedAnswer === null &&
+                    !timeExpired &&
+                    quizResults[currentQuizIndex] === null &&
+                    returnToQuizQuestionIndex === null
+                ) {
+                    timeLeft = getActiveQuizQuestion(currentQuizIndex).timeLimit;
+                }
+            }
+            const contentEl = document.getElementById('slide-content');
+            contentEl.innerHTML = slides[currentSlide].render();
+
+            document.getElementById('slide-counter').textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+            document.getElementById('progress-bar').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            const btnHome = document.getElementById('btn-home');
+            if (btnHome) {
+                btnHome.disabled = currentSlide === 0;
+                btnHome.className = currentSlide === 0
+                    ? "inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800/50 text-slate-500 text-xs font-semibold border border-slate-800 cursor-default"
+                    : "inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-brand-600 text-slate-200 hover:text-white text-xs font-semibold transition border border-slate-700 hover:border-brand-500";
+            }
+
+            document.getElementById('btn-prev').disabled = currentSlide === 0;
+            const btnNext = document.getElementById('btn-next');
+            const nextText = document.getElementById('next-text');
+            if (currentSlide === totalSlides - 1) {
+                nextText.textContent = "Selesai";
+                btnNext.disabled = true;
+            } else {
+                nextText.textContent = "Selanjutnya";
+                btnNext.disabled = false;
+            }
+
+            const indicatorsEl = document.getElementById('slide-indicators');
+            indicatorsEl.innerHTML = slides.map((s, idx) => {
+                const isActive = idx === currentSlide;
+                const slideNum = idx + 1;
+                return `
+                <button type="button" onclick="goToSlide(${idx})" title="Slide ${slideNum}: ${s.title}" class="min-w-[28px] h-7 px-2 rounded-lg font-mono text-xs font-bold transition-all flex items-center justify-center ${isActive ? 'bg-brand-500 text-white shadow-md shadow-brand-500/30 ring-2 ring-brand-300/60 scale-105' : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700'}">${slideNum}</button>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+
+            if (currentSlide === totalSlides - 1) {
+                startQuizTimer();
+            } else {
+                clearQuizTimer();
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                playSlideSound('next');
+                renderSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                playSlideSound('prev');
+                renderSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index === currentSlide || index < 0 || index >= totalSlides) return;
+            const shouldAutoReturnToQuiz =
+                index === totalSlides - 1 &&
+                returnToQuizQuestionIndex !== null;
+
+            if (index === totalSlides - 1 && !shouldAutoReturnToQuiz && !quizFinished && quizResults.every((r) => r === null) && selectedAnswer === null && !timeExpired) {
+                prepareShuffledQuiz(true);
+                timeLeft = getActiveQuizQuestion(currentQuizIndex).timeLimit;
+            }
+
+            if (currentSlide === totalSlides - 1 && !quizFinished && quizResults[currentQuizIndex] === null && selectedAnswer === null && !timeExpired) {
+                shuffledForQuestionSession[currentQuizIndex] = false;
+            }
+
+            const dir = index > currentSlide ? 'next' : 'prev';
+            currentSlide = index;
+            playSlideSound(dir);
+
+            if (shouldAutoReturnToQuiz) {
+                const targetIdx = returnToQuizQuestionIndex;
+                const wasAnswered = returnQuizWasAnswered;
+                const wasExpired = returnQuizWasExpired;
+                const savedTime = returnQuizSavedTimeLeft;
+
+                returnToQuizQuestionIndex = null;
+                returnQuizWasAnswered = false;
+                returnQuizWasExpired = false;
+                returnQuizSavedTimeLeft = null;
+
+                currentQuizIndex = targetIdx;
+                if (!wasAnswered && !wasExpired && quizResults[targetIdx] === null) {
+                    selectedAnswer = null;
+                    timeExpired = false;
+                    timeLeft = typeof savedTime === 'number' && savedTime > 0
+                        ? savedTime
+                        : quizData[targetIdx].timeLimit;
+                }
+            }
+
+            renderSlide();
+        }
+
+        // Navigasi keyboard panah kiri/kanan
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Layar penuh
+        function toggleFullscreen() {
+            ensureAudioReady().then(() => playUiSound('click'));
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Kontrol modal pesan
+        function openModal(title, body) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = body;
+            const modal = document.getElementById('message-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            playUiSound('click');
+            const modal = document.getElementById('message-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        window.onload = () => {
+            prepareShuffledQuiz(true);
+            shuffledForQuestionSession.fill(false);
+            timeLeft = getActiveQuizQuestion(0).timeLimit;
+            renderSlide();
+        };
+    </script>
+</body>
+</html>
